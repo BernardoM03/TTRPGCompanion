@@ -5,9 +5,16 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { clerkMiddleware, rootAuthLoader } from '@clerk/react-router/server'
+import { ClerkProvider } from "@clerk/react-router";
+
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { Navbar } from "./components/Navbar";
+
+export const middleware: Route.MiddlewareFunction[] = [clerkMiddleware()]
+export const loader = (args: Route.LoaderArgs) => rootAuthLoader(args)
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -27,13 +34,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <link rel="icon" href="/wizard-face.svg" type="image/svg+xml" />
+        <link rel="icon" href="/wizard-face.svg" type="image/svg+xml" sizes="any" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>
       <body>
-        <NavBar />
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -42,27 +49,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
-  return <Outlet />;
-}
-
-export function NavBar() {
+export default function App({loaderData}: Route.ComponentProps) {
   return (
-    <nav className="bg-gray-900 text-white p-4">
-      <div className="container mx-auto flex items-center justify-between">
-        <div className="container mx-auto flex items-center">
-          <img src="/wizard-face.svg" alt="Wizard Face" className="w-12 h-12 mr-4"/>
-          <h1 className="text-xl font-bold">D&D Companion App</h1>
-        </div>
-        <ul className="flex space-x-4">
-          <li>
-            <a href="/" className="hover:underline">
-              Home
-            </a>
-          </li>
-          {/* Add more navigation links here */}
-        </ul>
-      </div>
-    </nav>
+  <ClerkProvider loaderData={loaderData}>
+    <Navbar />
+    <Outlet />
+  </ClerkProvider>
   );
 }
